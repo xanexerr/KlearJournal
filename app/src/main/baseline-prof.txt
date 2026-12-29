@@ -1,0 +1,6 @@
+HSPLcom/klearjournal/app/KlearJournalApp;->**(**)**
+HSPLcom/klearjournal/app/MainActivity;->**(**)**
+HSPLcom/klearjournal/feature/timeline/TimelineScreenKt;->**(**)**
+HSPLcom/klearjournal/feature/calendar/CalendarScreenKt;->**(**)**
+HSPLcom/klearjournal/feature/editor/EditorScreenKt;->**(**)**
+HSPLcom/klearjournal/feature/settings/SettingsScreenKt;->**(**)**

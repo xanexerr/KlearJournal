@@ -1,0 +1,28 @@
+*.iml
+.gradle/
+.idea/
+.DS_Store
+/local.properties
+/captures/
+.externalNativeBuild/
+.cxx/
+
+# Build outputs
+/build/
+/*/build/
+/*/*/build/
+*.apk
+*.aab
+
+# Secrets, signing & personal backups
+*.jks
+*.keystore
+keystore.properties
+google-services.json
+.env
+.env.*
+*.kjbak
+
+# Rust build artifacts (keep generated uniffi/*.kt so fresh clones open cleanly)
+/rust-core/target/
+/core/rust-bridge/src/main/jniLibs/
