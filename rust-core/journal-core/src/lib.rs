@@ -159,4 +159,23 @@ mod tests {
         let err = decrypt_backup_bytes(encrypted, "wrong-pass".to_string()).unwrap_err();
         assert!(matches!(err, JournalCryptoError::DecryptionFailed));
     }
+
+    #[test]
+    fn empty_passphrase_and_corrupted_header_are_rejected() {
+        let err_empty = encrypt_backup_bytes(b"data".to_vec(), String::new()).unwrap_err();
+        assert!(matches!(err_empty, JournalCryptoError::EmptyPassphrase));
+
+        let err_fmt = decrypt_backup_bytes(b"BADHDR1234567890".to_vec(), "pass".to_string()).unwrap_err();
+        assert!(matches!(err_fmt, JournalCryptoError::InvalidFormat));
+    }
+
+    #[test]
+    fn large_payload_compresses_and_roundtrips() {
+        let payload = "KlearJournal entry line with repeated text and Thai สวัสดีวันใหม่\n".repeat(4000).into_bytes();
+        let encrypted = encrypt_backup_bytes(payload.clone(), "strong-passphrase".to_string()).unwrap();
+        // Compressed ciphertext should be far smaller than raw repeated plaintext.
+        assert!(encrypted.len() < payload.len() / 5);
+        let decrypted = decrypt_backup_bytes(encrypted, "strong-passphrase".to_string()).unwrap();
+        assert_eq!(decrypted, payload);
+    }
 }

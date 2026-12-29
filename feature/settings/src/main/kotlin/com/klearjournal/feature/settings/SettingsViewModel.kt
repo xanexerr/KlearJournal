@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.klearjournal.core.data.repository.JournalRepository
+import com.klearjournal.core.model.JournalMood
 import com.klearjournal.core.model.JournalStats
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,7 +19,10 @@ import kotlinx.coroutines.launch
 
 data class SettingsUiState(
     val biometricLockEnabled: Boolean = false,
+    val dailyReminderEnabled: Boolean = false,
     val stats: JournalStats = JournalStats(0, 0, 0, 0),
+    val countsByEpochDay: Map<Long, Int> = emptyMap(),
+    val moodCounts: Map<JournalMood, Int> = emptyMap(),
     val isBusy: Boolean = false,
 )
 
@@ -32,12 +36,19 @@ class SettingsViewModel(
 
     val uiState: StateFlow<SettingsUiState> = combine(
         repository.biometricLockEnabled,
+        repository.dailyReminderEnabled,
         repository.observeStats(),
+        repository.observeAllEntries(),
         isBusy,
-    ) { lockEnabled, stats, busy ->
+    ) { lockEnabled, reminderEnabled, stats, entries, busy ->
+        val dayCounts = entries.groupingBy { it.entryDateEpochDay }.eachCount()
+        val moodMap = entries.mapNotNull { it.mood }.groupingBy { it }.eachCount()
         SettingsUiState(
             biometricLockEnabled = lockEnabled,
+            dailyReminderEnabled = reminderEnabled,
             stats = stats,
+            countsByEpochDay = dayCounts,
+            moodCounts = moodMap,
             isBusy = busy,
         )
     }.stateIn(
@@ -47,8 +58,15 @@ class SettingsViewModel(
     )
 
     fun setBiometricLock(enabled: Boolean) {
+        viewModelScope.launch { repository.setBiometricLockEnabled(enabled) }
+    }
+
+    fun setDailyReminder(enabled: Boolean) {
         viewModelScope.launch {
-            repository.setBiometricLockEnabled(enabled)
+            repository.setDailyReminderEnabled(enabled)
+            _messages.emit(
+                if (enabled) "Daily reminder scheduled for 21:00" else "Daily reminder turned off",
+            )
         }
     }
 

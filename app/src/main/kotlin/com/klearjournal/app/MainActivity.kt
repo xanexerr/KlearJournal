@@ -59,6 +59,7 @@ import com.klearjournal.feature.calendar.CalendarScreen
 import com.klearjournal.feature.calendar.CalendarViewModel
 import com.klearjournal.feature.editor.EditorScreen
 import com.klearjournal.feature.editor.EditorViewModel
+import com.klearjournal.feature.editor.ReaderScreen
 import com.klearjournal.feature.settings.SettingsScreen
 import com.klearjournal.feature.settings.SettingsViewModel
 import com.klearjournal.feature.timeline.TimelineScreen
@@ -79,6 +80,7 @@ private enum class JournalDestination(
 class MainActivity : FragmentActivity() {
 
     private val sharedPhotoUris = MutableStateFlow<List<Uri>>(emptyList())
+    private val openNewTodayTrigger = MutableStateFlow(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -94,6 +96,7 @@ class MainActivity : FragmentActivity() {
                     activity = this,
                     container = container,
                     sharedUrisFlow = sharedPhotoUris,
+                    openNewTodayFlow = openNewTodayTrigger,
                     onConsumeSharedUris = { sharedPhotoUris.value = emptyList() },
                 )
             }
@@ -107,6 +110,10 @@ class MainActivity : FragmentActivity() {
 
     private fun handleIncomingShareIntent(intent: Intent?) {
         if (intent == null) return
+        if (intent.action == JournalWidgetProvider.ACTION_WIDGET_WRITE_TODAY) {
+            openNewTodayTrigger.value += 1
+            return
+        }
         val uris = when (intent.action) {
             Intent.ACTION_SEND -> {
                 val uri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -138,6 +145,7 @@ private fun KlearJournalRoot(
     activity: FragmentActivity,
     container: JournalContainer,
     sharedUrisFlow: MutableStateFlow<List<Uri>>,
+    openNewTodayFlow: MutableStateFlow<Int>,
     onConsumeSharedUris: () -> Unit,
 ) {
     val lockEnabled by container.repository.biometricLockEnabled.collectAsStateWithLifecycle(initialValue = false)
@@ -217,12 +225,24 @@ private fun KlearJournalRoot(
     val showBottomBar = JournalDestination.entries.any { it.route == currentRoute }
 
     val incomingShared by sharedUrisFlow.collectAsStateWithLifecycle()
+    val widgetTrigger by openNewTodayFlow.collectAsStateWithLifecycle()
     var pendingEditorUris by remember { mutableStateOf<List<Uri>>(emptyList()) }
+    var pendingEditorPrompt by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(incomingShared) {
         if (incomingShared.isNotEmpty()) {
             pendingEditorUris = incomingShared
+            pendingEditorPrompt = null
             onConsumeSharedUris()
+            val today = LocalDate.now().toEpochDay()
+            navController.navigate("editor/-1/$today")
+        }
+    }
+
+    LaunchedEffect(widgetTrigger) {
+        if (widgetTrigger > 0) {
+            pendingEditorUris = emptyList()
+            pendingEditorPrompt = null
             val today = LocalDate.now().toEpochDay()
             navController.navigate("editor/-1/$today")
         }
@@ -260,13 +280,13 @@ private fun KlearJournalRoot(
             composable(JournalDestination.TIMELINE.route) {
                 TimelineScreen(
                     viewModel = timelineViewModel,
-                    onCreateEntry = { epochDay ->
+                    onCreateEntry = { epochDay, prompt ->
                         pendingEditorUris = emptyList()
+                        pendingEditorPrompt = prompt
                         navController.navigate("editor/-1/$epochDay")
                     },
                     onOpenEntry = { entryId ->
-                        pendingEditorUris = emptyList()
-                        navController.navigate("editor/$entryId/${LocalDate.now().toEpochDay()}")
+                        navController.navigate("reader/$entryId")
                     },
                 )
             }
@@ -275,16 +295,32 @@ private fun KlearJournalRoot(
                     viewModel = calendarViewModel,
                     onCreateEntry = { epochDay ->
                         pendingEditorUris = emptyList()
+                        pendingEditorPrompt = null
                         navController.navigate("editor/-1/$epochDay")
                     },
                     onOpenEntry = { entryId ->
-                        pendingEditorUris = emptyList()
-                        navController.navigate("editor/$entryId/${LocalDate.now().toEpochDay()}")
+                        navController.navigate("reader/$entryId")
                     },
                 )
             }
             composable(JournalDestination.SETTINGS.route) {
                 SettingsScreen(viewModel = settingsViewModel)
+            }
+            composable(
+                route = "reader/{entryId}",
+                arguments = listOf(navArgument("entryId") { type = NavType.LongType }),
+            ) { entry ->
+                val entryId = entry.arguments?.getLong("entryId") ?: return@composable
+                ReaderScreen(
+                    entryId = entryId,
+                    viewModel = editorViewModel,
+                    onEdit = {
+                        pendingEditorUris = emptyList()
+                        pendingEditorPrompt = null
+                        navController.navigate("editor/$entryId/${LocalDate.now().toEpochDay()}")
+                    },
+                    onBack = { navController.popBackStack() },
+                )
             }
             composable(
                 route = "editor/{entryId}/{epochDay}",
@@ -299,9 +335,11 @@ private fun KlearJournalRoot(
                     entryId = rawId.takeIf { it > 0L },
                     initialEpochDay = epochDay,
                     initialSharedUris = pendingEditorUris,
+                    initialPrompt = pendingEditorPrompt,
                     viewModel = editorViewModel,
                     onBack = {
                         pendingEditorUris = emptyList()
+                        pendingEditorPrompt = null
                         navController.popBackStack()
                     },
                 )

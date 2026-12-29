@@ -86,6 +86,7 @@ fun EditorScreen(
     entryId: Long?,
     initialEpochDay: Long,
     initialSharedUris: List<Uri>,
+    initialPrompt: String? = null,
     viewModel: EditorViewModel,
     onBack: () -> Unit,
 ) {
@@ -94,8 +95,8 @@ fun EditorScreen(
     var tagInput by remember { mutableStateOf("") }
     var showDatePicker by remember { mutableStateOf(false) }
 
-    LaunchedEffect(entryId, initialEpochDay, initialSharedUris) {
-        viewModel.loadOrStart(entryId, initialEpochDay, initialSharedUris)
+    LaunchedEffect(entryId, initialEpochDay, initialSharedUris, initialPrompt) {
+        viewModel.loadOrStart(entryId, initialEpochDay, initialSharedUris, initialPrompt)
     }
 
     val photoPicker = rememberLauncherForActivityResult(

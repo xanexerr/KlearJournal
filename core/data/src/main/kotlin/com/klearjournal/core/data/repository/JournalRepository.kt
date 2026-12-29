@@ -1,5 +1,6 @@
 package com.klearjournal.core.data.repository
 
+import android.content.Context
 import android.net.Uri
 import com.klearjournal.core.data.backup.JournalBackupManager
 import com.klearjournal.core.data.local.EntryTagCrossRef
@@ -11,6 +12,7 @@ import com.klearjournal.core.data.local.toDomain
 import com.klearjournal.core.data.media.PrivateMediaStore
 import com.klearjournal.core.data.media.StoredMediaPhoto
 import com.klearjournal.core.data.prefs.JournalPreferences
+import com.klearjournal.core.data.reminder.DailyReminderScheduler
 import com.klearjournal.core.model.JournalEntry
 import com.klearjournal.core.model.JournalMood
 import com.klearjournal.core.model.JournalStats
@@ -20,12 +22,14 @@ import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 
 class JournalRepository(
+    private val context: Context,
     private val journalDao: JournalDao,
     private val mediaStore: PrivateMediaStore,
     private val preferences: JournalPreferences,
     private val backupManager: JournalBackupManager,
 ) {
     val biometricLockEnabled: Flow<Boolean> = preferences.biometricLockEnabled
+    val dailyReminderEnabled: Flow<Boolean> = preferences.dailyReminderEnabled
 
     fun observeAllEntries(): Flow<List<JournalEntry>> =
         journalDao.observeAllEntries().map { list -> list.map { it.toDomain() } }
@@ -161,6 +165,21 @@ class JournalRepository(
 
     suspend fun setBiometricLockEnabled(enabled: Boolean) {
         preferences.setBiometricLockEnabled(enabled)
+    }
+
+    suspend fun setDailyReminderEnabled(enabled: Boolean) {
+        preferences.setDailyReminderEnabled(enabled)
+        DailyReminderScheduler.setEnabled(context, enabled)
+    }
+
+    suspend fun updateEntryBody(entryId: Long, newBody: String) {
+        val existing = journalDao.getEntryById(entryId) ?: return
+        journalDao.upsertEntry(
+            existing.entry.copy(
+                body = newBody,
+                updatedAtMs = System.currentTimeMillis(),
+            ),
+        )
     }
 
     suspend fun exportMarkdownZip(outputUri: Uri): Int =

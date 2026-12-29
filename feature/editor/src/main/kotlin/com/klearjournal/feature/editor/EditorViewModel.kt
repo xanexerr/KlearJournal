@@ -39,6 +39,7 @@ class EditorViewModel(
         entryId: Long?,
         initialEpochDay: Long,
         initialSharedUris: List<Uri> = emptyList(),
+        initialPrompt: String? = null,
     ) {
         viewModelScope.launch {
             _uiState.value = EditorUiState(
@@ -75,10 +76,31 @@ class EditorViewModel(
 
             _uiState.value = EditorUiState(
                 entryId = null,
+                title = initialPrompt?.takeIf { it.isNotBlank() } ?: "",
                 entryDateEpochDay = initialEpochDay,
                 attachments = imported,
                 isLoading = false,
             )
+        }
+    }
+
+    fun toggleChecklistLineAndPersist(lineIndex: Int) {
+        val state = _uiState.value
+        val lines = state.body.lines().toMutableList()
+        if (lineIndex !in lines.indices) return
+        val line = lines[lineIndex]
+        val indent = line.takeWhile { it == ' ' || it == '\t' }
+        val trimmed = line.drop(indent.length)
+        lines[lineIndex] = when {
+            trimmed.startsWith("- [ ] ") -> "$indent- [x] ${trimmed.drop(6)}"
+            trimmed.startsWith("- [x] ", ignoreCase = true) -> "$indent- [ ] ${trimmed.drop(6)}"
+            else -> return
+        }
+        val updatedBody = lines.joinToString("\n")
+        _uiState.update { it.copy(body = updatedBody) }
+        val id = state.entryId ?: return
+        viewModelScope.launch {
+            repository.updateEntryBody(id, updatedBody)
         }
     }
 

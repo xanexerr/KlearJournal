@@ -8,6 +8,10 @@
 # Keep Room entities & DAOs
 -keep class com.klearjournal.core.data.local.** { *; }
 
+# Keep WorkManager worker and Home Screen Widget receiver
+-keep class com.klearjournal.core.data.reminder.DailyReminderWorker { *; }
+-keep class com.klearjournal.app.JournalWidgetProvider { *; }
+
 # Keep AndroidX DataStore Preferences protobuf fields under R8 full mode
 -keepclassmembers class * extends androidx.datastore.preferences.protobuf.GeneratedMessageLite {
     <fields>;

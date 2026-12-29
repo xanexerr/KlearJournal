@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">KlearJournal</string>
+    <string name="widget_description">Quick shortcut to write today\'s journal entry</string>
 </resources>

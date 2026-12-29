@@ -27,6 +27,7 @@ class JournalDataGraph private constructor(
                 cryptoEngine = cryptoEngine,
             )
             val repository = JournalRepository(
+                context = appContext,
                 journalDao = db.journalDao(),
                 mediaStore = mediaStore,
                 preferences = prefs,
