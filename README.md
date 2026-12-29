@@ -7,6 +7,16 @@ An offline-first Android photo journal built with Kotlin, Jetpack Compose, Room 
 
 Designed as a companion app to [KlearGallery](https://github.com/xanexerr/KlearGallery): photos attached to a journal entry are copied and deduplicated inside app-private storage, so cleaning up your main phone gallery will not break old journal entries.
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/timeline.png" alt="KlearJournal Timeline" width="220" />
+  &nbsp;
+  <img src="docs/screenshots/calendar.png" alt="KlearJournal Calendar" width="220" />
+  &nbsp;
+  <img src="docs/screenshots/settings.png" alt="KlearJournal Settings and Insights" width="220" />
+</p>
+
 ## What it does
 
 - **Timeline & Search**
