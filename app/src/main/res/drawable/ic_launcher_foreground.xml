@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Notebook body -->
+    <path
+        android:fillColor="#FFFFF8F2"
+        android:pathData="M34,26 L72,26 Q78,26 78,32 L78,76 Q78,82 72,82 L34,82 Q29,82 29,77 L29,31 Q29,26 34,26 Z" />
+    <!-- Spine accent -->
+    <path
+        android:fillColor="#FF7C4D2B"
+        android:pathData="M34,26 L39,26 L39,82 L34,82 Q29,82 29,77 L29,31 Q29,26 34,26 Z" />
+    <!-- Bookmark ribbon -->
+    <path
+        android:fillColor="#FFD88C5A"
+        android:pathData="M62,26 L70,26 L70,45 L66,41 L62,45 Z" />
+    <!-- Journal text lines -->
+    <path
+        android:fillColor="#FF9C6B49"
+        android:pathData="M45,51 L69,51 Q71,51 71,53 Q71,55 69,55 L45,55 Q43,55 43,53 Q43,51 45,51 Z" />
+    <path
+        android:fillColor="#FFC49B7E"
+        android:pathData="M45,60 L65,60 Q67,60 67,62 Q67,64 65,64 L45,64 Q43,64 43,62 Q43,60 45,60 Z" />
+    <path
+        android:fillColor="#FFC49B7E"
+        android:pathData="M45,69 L60,69 Q62,69 62,71 Q62,73 60,73 L45,73 Q43,73 43,71 Q43,69 45,69 Z" />
+</vector>

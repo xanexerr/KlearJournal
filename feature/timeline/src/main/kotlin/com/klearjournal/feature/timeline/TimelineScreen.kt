@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
@@ -38,6 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.klearjournal.core.model.JournalMood
+import com.klearjournal.core.ui.components.EmptyStateView
 import com.klearjournal.core.ui.components.JournalEntryCard
 import java.time.LocalDate
 
@@ -111,23 +113,13 @@ fun TimelineScreen(
             }
 
             if (state.entries.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(32.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("Your story starts here", style = MaterialTheme.typography.titleLarge)
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = "Tap \"Write Today\" or share photos directly from KlearGallery to start a memory.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-                }
+                EmptyStateView(
+                    icon = Icons.Filled.AutoStories,
+                    title = "Your story starts here",
+                    subtitle = "Tap Write Today or share photos directly from KlearGallery to save a memory.",
+                    actionLabel = "Write Today",
+                    onAction = { onCreateEntry(LocalDate.now().toEpochDay()) },
+                )
             } else {
                 LazyColumn(
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 92.dp),
